@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # Блок СУБД PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: sanural_postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_DB=sanural_db
+      - POSTGRES_USER=artem_developer
+      - POSTGRES_PASSWORD=stealth_password_2026
+    ports:
+      - "5432:5432"
+    networks:
+      - sanural_network
+
+  # Блок Django-Бэкенда
+  web:
+    build: .
+    container_name: sanural_django_app
+    command: uvicorn dds_core.asgi:application --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgres://artem_developer:stealth_password_2026@db:5432/sanural_db
+    depends_on:
+      - db
+    networks:
+      - sanural_network
+
+volumes:
+  postgres_data:
+
+networks:
+  sanural_network:
+    driver: bridge
